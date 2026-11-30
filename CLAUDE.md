@@ -4,8 +4,8 @@
 
 ## Project overview
 
-macOS menu-bar app that surfaces today's gem-agent (Vertex AI Gemini) usage
-cost, expands into graphical analysis, and monitors a calendar-month budget.
+macOS menu-bar app that surfaces today's gem-agent and nagent (Vertex AI
+Gemini) usage cost, expands into graphical analysis, and monitors a calendar-month budget.
 Native SwiftUI front-end over the `gem-usage-lens` CLI (the CLI does parsing /
 pricing / aggregation / budget maths; this app invokes it via `--json` and
 renders with Swift Charts). `LSUIElement` menu-bar agent, macOS 14+.

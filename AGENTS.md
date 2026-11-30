@@ -3,7 +3,7 @@
 ## What this is
 
 A macOS menu-bar app (SwiftUI, `MenuBarExtra`, `LSUIElement`) that shows
-today's gem-agent (Vertex AI Gemini) usage cost, expands into charts, and
+today's gem-agent and nagent (Vertex AI Gemini) usage cost, expands into charts, and
 monitors a calendar-month budget. A thin front-end over the `gem-usage-lens`
 CLI — the CLI owns parsing / pricing / aggregation / budget arithmetic; this
 app only invokes it (`--json`) and renders. macOS 14+. Forked from
@@ -89,6 +89,13 @@ assets/              AppIcon-1024.png (→ AppIcon.icns at build)
 - **Partial records**: `partial_records` (summary, rows, budget) count calls
   from pre-ADR-0057 transcripts; `UsageModel.partialLabel` renders the
   lower-bound note in the popover, analysis header and budget section.
+- **Calls outside the Vertex cost** (CLI ≥ 0.3.0, its ADR-0002): every figure
+  covers Vertex calls only. The summary's `excluded` (kind → records, tokens)
+  and `location_assumed_records` are optional in `Summary` so an older CLI
+  still decodes; `UsageModel.last30Notes` renders them, with the partial note,
+  under "Last 30 days" — one line each, only when non-zero, in a fixed order
+  (`ExcludedTests`). "Not in the Vertex cost", never "free": the server may be
+  a paid one.
 - **Finding the CLI** (`CLIRunner.findBinary` → pure `resolveBinary`): bundled
   Resources first (signed/notarized trust anchor), then `/usr/local/bin`,
   `/opt/homebrew/bin`. `$GEM_USAGE_LENS_BIN` and the dev paths are

@@ -59,6 +59,12 @@ struct Summary: Codable {
     /// never recorded risk/compaction spend, so the totals are a lower bound.
     let partialRecords: Int?
     let checksumMismatches: Int?
+    /// CLI ≥ 0.3.0 (its ADR-0002): calls on a backend other than Vertex (a
+    /// local OpenAI-compatible server, say) left out of the totals, per kind;
+    /// and Vertex calls priced as global because the transcript did not record
+    /// their region. Optional so an older CLI's summary still decodes.
+    let excluded: [String: KindCount]?
+    let locationAssumedRecords: Int?
 
     enum CodingKeys: String, CodingKey {
         case firstDay = "first_day"
@@ -80,7 +86,15 @@ struct Summary: Codable {
         case unpricedModels = "unpriced_models"
         case partialRecords = "partial_records"
         case checksumMismatches = "checksum_mismatches"
+        case excluded
+        case locationAssumedRecords = "location_assumed_records"
     }
+}
+
+/// KindCount is what the CLI's scope left out of one backend kind.
+struct KindCount: Codable, Equatable {
+    let records: Int
+    let tokens: Int
 }
 
 /// The threshold state of one budget basis, as the CLI names it.

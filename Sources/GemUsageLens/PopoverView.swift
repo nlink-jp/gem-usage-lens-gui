@@ -50,7 +50,9 @@ struct PopoverView: View {
                     Text(model.last30USD.map { String(format: "$%.2f", $0) } ?? "—").monospacedDigit()
                 }
                 .font(.callout)
-                if let note = UsageModel.partialLabel(model.last30Partial) {
+                ForEach(UsageModel.last30Notes(partial: model.last30Partial,
+                                               excluded: model.last30Excluded,
+                                               locationAssumed: model.last30LocationAssumed), id: \.self) { note in
                     Text(note)
                         .font(.caption2).foregroundStyle(.tertiary)
                         .fixedSize(horizontal: false, vertical: true)

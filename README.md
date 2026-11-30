@@ -1,7 +1,7 @@
 # gem-usage-lens-gui
 
 A macOS menu-bar app that shows today's [gem-agent](https://github.com/nlink-jp/gem-agent)
-(Vertex AI Gemini) usage cost, expands into charts, and watches a monthly
+and [nagent](https://github.com/nlink-jp/nagent) (Vertex AI Gemini) usage cost, expands into charts, and watches a monthly
 budget.
 
 It is a thin front-end over the
@@ -11,7 +11,7 @@ budget arithmetic; the app renders. The counterpart of
 [claude-usage-lens-gui](https://github.com/nlink-jp/claude-usage-lens-gui).
 
 > Costs are a Vertex AI **list-price equivalent** (notional), computed from
-> gem-agent's own token counts — not your bill.
+> the runtimes' own token counts — not your bill.
 
 > macOS releases are **Developer ID signed and Apple-notarized** (stapled).
 > They launch without Gatekeeper prompts and work offline.
@@ -28,10 +28,12 @@ Or download `GemUsageLens.app` from the
 [Releases](https://github.com/nlink-jp/gem-usage-lens-gui/releases) page and
 drop it into Applications.
 
-Requirements: gem-agent transcripts under `~/.local/state/gem-agent/sessions`.
-No credentials, no network. If gem-agent runs with `GEMAGENT_STATE_DIR` set,
-the app (launched from Finder, without your shell's environment) will not see
-it — point the CLI at the directory with `[sources] sessions_root` in
+Requirements: gem-agent transcripts under `~/.local/state/gem-agent/sessions`,
+nagent transcripts under `~/.local/state/nagent/sessions`, or both. No
+credentials, no network. If a runtime runs with `GEMAGENT_STATE_DIR` or
+`NAGENT_STATE_DIR` set, the app (launched from Finder, without your shell's
+environment) will not see it — point the CLI at the directory with
+`[sources] sessions_root` / `nagent_sessions_root` in
 `~/.config/gem-usage-lens/config.toml` instead.
 
 ## What you see
@@ -69,6 +71,15 @@ shows an orange badge naming the count and model, with a **Reprice** button:
 after updating the app (or pricing the model in the CLI's `config.toml`),
 Reprice recomputes the stored history in place.
 
+### Calls outside the Vertex cost
+
+nagent can run a use on an OpenAI-compatible server, usually a local LLM. Only
+Vertex calls are priced, so those calls are not in any figure here; the popover
+says how many there were in the last 30 days ("21 calls on openai not in the
+Vertex cost"). It also says how many Vertex calls were priced as global because
+the transcript did not record their region ("13 calls priced as global —
+region not recorded"); a regional endpoint bills 1.1× that.
+
 ### Older transcripts
 
 Transcripts written by gem-agent before v0.55 (ADR-0057, 2026-08-30) recorded only the
@@ -78,7 +89,8 @@ lower bound, and the popover says so.
 ## Data and privacy
 
 Everything is local. The app runs the bundled CLI, which reads
-`~/.local/state/gem-agent/sessions/**/*.jsonl` and writes
+`~/.local/state/gem-agent/sessions/**/*.jsonl` and
+`~/.local/state/nagent/sessions/**/*.jsonl` and writes
 `~/Library/Application Support/gem-usage-lens/usage.db`. Budget settings are
 stored in the app's UserDefaults. Nothing is sent anywhere.
 

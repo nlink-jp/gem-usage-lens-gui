@@ -11,6 +11,8 @@ final class UsageModel: ObservableObject {
     @Published var last30USD: Double?        // actual last-30-days total (matches the analysis panel)
     @Published var last30Partial: Int = 0    // calls from pre-ADR-0057 transcripts in the last 30 days
     @Published var last30Checksum: Int = 0   // calls whose buckets don't add up (this build misreads a transcript)
+    @Published var last30Excluded: [String: KindCount] = [:]  // non-Vertex calls the totals leave out (CLI ≥ 0.3.0)
+    @Published var last30LocationAssumed: Int = 0             // Vertex calls priced as global, region not recorded
     @Published var budget: BudgetStatus?     // monthly-budget monitor (nil = disabled/unavailable)
     @Published var notificationsDenied = false  // the OS refused notifications; the toggle alone cannot say so
     @Published var lastError: String?        // short, user-facing summary
@@ -281,6 +283,8 @@ final class UsageModel: ObservableObject {
                     self.last30USD = last30.totalUSD
                     self.last30Partial = last30.partialRecords ?? 0
                     self.last30Checksum = last30.checksumMismatches ?? 0
+                    self.last30Excluded = last30.excluded ?? [:]
+                    self.last30LocationAssumed = last30.locationAssumedRecords ?? 0
                     self.unpriced = Self.unpricedUsage(last30)
                     // A cleared badge ends the episode: the next one starts
                     // with a fresh Reprice, whatever happened last time.
@@ -352,10 +356,36 @@ final class UsageModel: ObservableObject {
         unpriced ? base + " ⚠︎" : base
     }
 
+    /// The informational notes under "Last 30 days", in a fixed order, each
+    /// only when it has something to say.
+    static func last30Notes(partial: Int, excluded: [String: KindCount], locationAssumed: Int) -> [String] {
+        [partialLabel(partial), excludedLabel(excluded), locationAssumedLabel(locationAssumed)].compactMap { $0 }
+    }
+
     /// A one-line note for calls from pre-ADR-0057 transcripts in the window.
     static func partialLabel(_ n: Int) -> String? {
         guard n > 0 else { return nil }
         return "\(n) call\(n == 1 ? "" : "s") from older gem-agent transcripts — figures are a lower bound"
+    }
+
+    /// A one-line note for calls the totals leave out: they ran on a backend
+    /// other than Vertex (nagent's kind=openai, usually a local server), so
+    /// their tokens carry no Vertex price. Without it they would vanish from
+    /// the figures without a word. "Not in the Vertex cost", not "free": the
+    /// server may be a paid one.
+    static func excludedLabel(_ ex: [String: KindCount]) -> String? {
+        let n = ex.values.reduce(0) { $0 + $1.records }
+        guard n > 0 else { return nil }
+        let kinds = ex.filter { $0.value.records > 0 }.keys.sorted().joined(separator: ", ")
+        return "\(n) call\(n == 1 ? "" : "s") on \(kinds) not in the Vertex cost"
+    }
+
+    /// A one-line note for Vertex calls whose region the transcript did not
+    /// record (nagent records only the main profile's): they are priced as
+    /// global, which a regional endpoint bills at 1.1×.
+    static func locationAssumedLabel(_ n: Int) -> String? {
+        guard n > 0 else { return nil }
+        return "\(n) call\(n == 1 ? "" : "s") priced as global — region not recorded"
     }
 
     /// A one-line alarm for records whose buckets do not add up to the API's

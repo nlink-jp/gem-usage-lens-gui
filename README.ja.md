@@ -1,6 +1,7 @@
 # gem-usage-lens-gui
 
-[gem-agent](https://github.com/nlink-jp/gem-agent)（Vertex AI Gemini）の本日コストを
+[gem-agent](https://github.com/nlink-jp/gem-agent) と [nagent](https://github.com/nlink-jp/nagent)
+（Vertex AI Gemini）の本日コストを
 メニューバーに常駐表示し、展開するとグラフで分析でき、月次予算を監視する macOS
 アプリです。
 
@@ -9,7 +10,7 @@ CLI はアプリに同梱されています。transcript の解析・単価計�
 担当し、アプリは描画だけを行います。
 [claude-usage-lens-gui](https://github.com/nlink-jp/claude-usage-lens-gui) の対です。
 
-> コストは gem-agent 自身のトークン数に Vertex AI の**定価を掛けた換算値（notional）**で、
+> コストは各ランタイム自身のトークン数に Vertex AI の**定価を掛けた換算値（notional）**で、
 > 請求額ではありません。
 
 > macOS 版は **Developer ID 署名 + Apple notarization 済み**（stapled）です。Gatekeeper の
@@ -26,10 +27,12 @@ brew install --cask nlink-jp/tap/gem-usage-lens-gui
 または [Releases](https://github.com/nlink-jp/gem-usage-lens-gui/releases) から
 `GemUsageLens.app` を取得し、アプリケーションフォルダに置きます。
 
-前提: gem-agent の transcript が `~/.local/state/gem-agent/sessions` にあること。
-認証情報・ネットワークは不要です。gem-agent を `GEMAGENT_STATE_DIR` 付きで動かしている
-場合、Finder から起動したアプリはシェルの環境変数を見ないので、代わりに
-`~/.config/gem-usage-lens/config.toml` の `[sources] sessions_root` でその場所を指定してください。
+前提: gem-agent の transcript が `~/.local/state/gem-agent/sessions` に、nagent の
+transcript が `~/.local/state/nagent/sessions` にあること。片方だけでも構いません。
+認証情報・ネットワークは不要です。ランタイムを `GEMAGENT_STATE_DIR` や
+`NAGENT_STATE_DIR` 付きで動かしている場合、Finder から起動したアプリはシェルの
+環境変数を見ないので、代わりに `~/.config/gem-usage-lens/config.toml` の
+`[sources] sessions_root` / `nagent_sessions_root` でその場所を指定してください。
 
 ## 画面
 
@@ -58,6 +61,15 @@ Vertex AI には窓型のクォータが無いので、校正は不要です。
 **Reprice** ボタンを出します。アプリを更新（または CLI の `config.toml` に単価を記入）
 した後に Reprice を押すと、蓄積済みの履歴がその場で再計算されます。
 
+### Vertex の費用に入らない呼び出し
+
+nagent は、用途を OpenAI 互換のサーバー（たいていはローカルの LLM）で動かせます。
+値段を付けるのは Vertex の呼び出しだけなので、それらの呼び出しはここのどの数字にも
+入りません。ポップオーバーは、直近 30 日のその件数を出します（「21 calls on openai not
+in the Vertex cost」）。また、transcript にリージョンの記録が無く、global として計算
+した Vertex の呼び出しの件数も出します（「13 calls priced as global — region not
+recorded」）。リージョンのエンドポイントは、その 1.1 倍で課金されます。
+
 ### 古い transcript
 
 gem-agent v0.55（ADR-0057、2026-08-30）以前の transcript は main ループしか記録しておらず、risk /
@@ -67,7 +79,8 @@ compaction の呼び出しがありません。それを含む数字は下限値
 ## データとプライバシー
 
 すべてローカルです。アプリは同梱 CLI を実行し、CLI が
-`~/.local/state/gem-agent/sessions/**/*.jsonl` を読み、
+`~/.local/state/gem-agent/sessions/**/*.jsonl` と
+`~/.local/state/nagent/sessions/**/*.jsonl` を読み、
 `~/Library/Application Support/gem-usage-lens/usage.db` に書きます。予算設定はアプリの
 UserDefaults に保存されます。外部には何も送りません。
 
