@@ -5,6 +5,25 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [0.3.0] - 2026-11-30
+
+### Added
+
+- **nagent's usage is counted**: bundles gem-usage-lens v0.3.0, which reads
+  nagent's transcripts beside gem-agent's (`~/.local/state/nagent/sessions`,
+  or `[sources] nagent_sessions_root` in the CLI's config) into the same
+  figures and budget.
+- The popover says, under **Last 30 days**, how many calls ran on a backend
+  other than Vertex (a local LLM, usually) and are not in the Vertex cost, and
+  how many Vertex calls were priced as global because their region was not
+  recorded. Each line appears only when its count is not zero.
+
+### Changed
+
+- Every figure now covers Vertex calls only. For gem-agent's usage nothing
+  changes; a nagent session that ran on a local model shows its Vertex calls
+  alone, and the popover names the rest.
+
 ## [0.2.3] - 2026-11-19
 
 ### Changed
