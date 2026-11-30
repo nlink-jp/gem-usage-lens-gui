@@ -81,7 +81,7 @@ struct SettingsView: View {
                 } else {
                     TextField("Monthly limit (billed tokens)", value: $limitTokens, format: .number)
                 }
-                Text("Costs are the Vertex AI list price applied to gem-agent's own token counts — a notional figure, not the bill.")
+                Text("Costs are the Vertex AI list price applied to gem-agent's and nagent's own token counts — a notional figure, not the bill.")
                     .font(.caption).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -117,6 +117,12 @@ struct SettingsView: View {
             }
         }
         .formStyle(.grouped)
+        // The window is sized to this form (.contentSize), so it never needs
+        // to scroll. Left scrollable, it did by a quarter point: SwiftUI sizes
+        // the window as the form plus the 32pt title bar, while AppKit insets
+        // the form's scroll view by 32.25pt — and with "always show scroll
+        // bars" (or a mouse attached) that showed a scroll bar for nothing.
+        .scrollDisabled(true)
         .onAppear { launchAtLogin = LoginItem.isOn(LoginItem.current) }
         .frame(width: 400)
         .fixedSize(horizontal: false, vertical: true)

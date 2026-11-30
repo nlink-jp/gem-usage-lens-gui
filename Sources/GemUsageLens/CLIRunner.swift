@@ -34,10 +34,10 @@ enum CLIError: LocalizedError {
             return "The usage CLI stopped unexpectedly. Try Refresh; if it keeps happening, reinstall the app."
         }
         if s.contains("permission denied") || s.contains("operation not permitted") {
-            return "Couldn't read the gem-agent transcripts (permission denied). Check that the app can access ~/.local/state/gem-agent."
+            return "Couldn't read the session transcripts (permission denied). Check that the app can access ~/.local/state/gem-agent and ~/.local/state/nagent."
         }
         if s.contains("no such file") || s.contains("cannot find") || s.contains("no transcripts found") {
-            return "No gem-agent transcripts were found. Run gem-agent first, or check the sessions root (gem-usage-lens doctor)."
+            return "No gem-agent or nagent transcripts were found. Run one of them first, or check the sessions roots (gem-usage-lens doctor)."
         }
         let trimmed = stderr.trimmingCharacters(in: .whitespacesAndNewlines)
         if trimmed.isEmpty {

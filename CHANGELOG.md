@@ -5,6 +5,18 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Fixed
+
+- The Monthly Budget window no longer shows a scroll bar when the system
+  shows scroll bars always (or a mouse is attached). The window is sized to
+  its form, but the form's scroll view was inset a quarter point more than
+  the window allowed for, so it could scroll by that much; the form no longer
+  scrolls.
+- The settings note and two error messages named gem-agent alone; they now
+  name nagent too.
+
 ## [0.3.0] - 2026-11-30
 
 ### Added
