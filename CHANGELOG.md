@@ -5,6 +5,19 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Changed
+
+- **Bundles gem-usage-lens v0.3.1**, which prices Gemini 4 Carbon and Gemini 4
+  Argon at $4 / $20 per 1M tokens from 2026-12-01 (midnight US Pacific Time,
+  17:00 in Japan), up from the promotional $2 / $10 that ran through
+  2026-11-30. Calls before that instant keep the promotional price. Calls
+  made after it but ingested by an earlier version of this app were stored at
+  $2 / $10 and carry no badge, since they are priced; run
+  `gem-usage-lens reprice` once from the v0.3.1 CLI (Homebrew) after updating
+  the app to correct them. See the CLI's CHANGELOG.
+
 ## [0.3.1] - 2026-11-30
 
 ### Fixed
