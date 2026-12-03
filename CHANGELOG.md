@@ -5,6 +5,19 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Fixed
+
+- **Bundles gem-usage-lens v0.3.2**: calls from nagent's evaluator at intake
+  (source `intake`) and its measuring tool now count under their project in
+  **Top projects**. Their transcripts have no header naming a project, so they
+  were stored without one; the CLI now reads the project from the `.project`
+  marker beside the transcript (or above the project's `worker/`), and the
+  app's next refresh names the rows an earlier version stored without a
+  project. Totals, the budget and the other breakdowns are unchanged. See the
+  CLI's CHANGELOG.
+
 ## [0.3.2] - 2026-12-01
 
 ### Changed
