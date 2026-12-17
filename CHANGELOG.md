@@ -5,6 +5,26 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [0.3.4] - 2026-12-17
+
+### Changed
+
+- **Bundles gem-usage-lens v0.4.0** (was v0.3.2). A refresh no longer fails with
+  `database is locked` while another process reads the store, and a sessions
+  root that is a symlink is now read. Where the clocks skip midnight (Chile,
+  Cuba, Egypt), a day — and a budget month that starts on one — no longer begins
+  an hour early. See the CLI's CHANGELOG.
+- **A sessions root that cannot be read is now said.** Until now it was taken for
+  an empty one. The figures stay on screen, and the popover and the analysis
+  window say that the newest usage may be missing, and why.
+- A `config.toml` that may not be read is now an error; the built-in prices and
+  the default roots were used without a word.
+
+### Fixed
+
+- **A refresh could hang for good** when the CLI wrote a lot to its error output.
+  The app now reads that output while the CLI runs.
+
 ## [0.3.3] - 2026-12-03
 
 ### Fixed
