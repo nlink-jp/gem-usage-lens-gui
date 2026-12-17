@@ -100,6 +100,15 @@ assets/              AppIcon-1024.png (→ AppIcon.icns at build)
   Resources first (signed/notarized trust anchor), then `/usr/local/bin`,
   `/opt/homebrew/bin`. `$GEM_USAGE_LENS_BIN` and the dev paths are
   `#if DEBUG`-only.
+- **A failed ingest is not a failed refresh.** The CLI exits non-zero when it
+  cannot read one sessions root, after storing what the others held. So `refreshToday`
+  catches the ingest alone (`ingestNotice`), reads the figures anyway and
+  publishes `ingestError`; `notice` (`lastError ?? ingestError`) is the line
+  shown beside figures that are on screen. `RefreshTests` runs it against a
+  stand-in CLI.
+- **stderr is drained while stdout is read** (`CLIRunner.run(executable:_:)`,
+  the same code as active-lens-gui): read one after the other, a child that
+  fills the stderr pipe waits for this side, which waits for it, forever.
 - **Unpriced badge**: `unpriced_records` / `unpriced_models` from the
   **last-30-days** summary drive `⚠︎` on the menu label, the orange popover
   section and the Reprice button (`RepricePhase` names every state). The

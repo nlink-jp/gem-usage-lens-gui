@@ -49,7 +49,9 @@ was cached), output, thoughts and billed tokens; this calendar month so far (sho
 whether or not a budget is set); the last 30 days; the
 monthly budget bar with used / left in amount and percent, the reset date and
 a pace line ("On pace for $23.81 (24%) by the reset"); the running version;
-buttons for Analysis, Settings, Refresh, Quit.
+buttons for Analysis, Settings, Refresh, Quit. When some transcripts cannot be
+read, the figures stay on screen and a line says that the newest usage may be
+missing, and why.
 
 **Analysis window** — cost or tokens for the last 7 / 30 / 90 days or for
 **This month** (since the 1st), drawn day by day or as the **Cumulative**

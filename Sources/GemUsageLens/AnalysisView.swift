@@ -68,7 +68,7 @@ struct AnalysisView: View {
             breakdowns()
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
 
-            if let err = model.lastError {
+            if let err = model.notice {
                 Text(err).font(.caption).foregroundStyle(.orange).lineLimit(3)
             }
         }

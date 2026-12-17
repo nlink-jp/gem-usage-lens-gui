@@ -68,8 +68,9 @@ struct PopoverView: View {
                 }
 
                 // A failure after the first successful load (a budget query,
-                // a later refresh) must not hide behind the stale numbers.
-                if let err = model.lastError {
+                // a later refresh) must not hide behind the stale numbers, nor
+                // an ingest that could not read everything.
+                if let err = model.notice {
                     Label(err, systemImage: "exclamationmark.triangle")
                         .font(.caption2).foregroundStyle(.orange)
                         .fixedSize(horizontal: false, vertical: true)

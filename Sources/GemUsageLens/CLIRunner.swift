@@ -103,6 +103,16 @@ enum CLIRunner {
     @discardableResult
     static func run(_ args: [String]) throws -> Data {
         guard let bin = findBinary() else { throw CLIError.binaryNotFound }
+        return try run(executable: bin, args)
+    }
+
+    /// Run one executable to completion and return its stdout.
+    ///
+    /// stderr is drained on another thread while stdout is read. Read one after
+    /// the other, a child that fills the stderr pipe (about 64 KB) blocks on
+    /// its write while this side waits for stdout to close: both wait forever.
+    @discardableResult
+    static func run(executable bin: String, _ args: [String]) throws -> Data {
         let proc = Process()
         proc.executableURL = URL(fileURLWithPath: bin)
         proc.arguments = args
@@ -115,11 +125,22 @@ enum CLIRunner {
         } catch {
             throw CLIError.launchFailed(detail: error.localizedDescription)
         }
+        let errBox = DataBox()
+        // (errBox is read below only after the drain finished or was given up on.)
+        let errDone = DispatchGroup()
+        errDone.enter()
+        DispatchQueue.global(qos: .utility).async {
+            errBox.set(errPipe.fileHandleForReading.readDataToEndOfFile())
+            errDone.leave()
+        }
         let data = outPipe.fileHandleForReading.readDataToEndOfFile()
         proc.waitUntilExit()
+        // The child has exited and its stdout is closed. stderr normally closes
+        // with it; a grandchild still holding it must not hold this call too.
+        _ = errDone.wait(timeout: .now() + 5)
         if proc.terminationStatus != 0 {
             let stderr = String(
-                data: errPipe.fileHandleForReading.readDataToEndOfFile(),
+                data: errBox.snapshot(),
                 encoding: .utf8)?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
             let crashed = proc.terminationReason == .uncaughtSignal
             throw CLIError.runFailed(
@@ -161,4 +182,13 @@ enum CLIRunner {
         if dense { args += ["--dense"] }
         return try CLIJSON.decoder().decode([Row].self, from: try run(args))
     }
+}
+
+/// Carries the stderr bytes from the draining thread back to the caller. Locked,
+/// because the caller stops waiting for the drain after a few seconds.
+private final class DataBox: @unchecked Sendable {
+    private let lock = NSLock()
+    private var data = Data()
+    func set(_ d: Data) { lock.lock(); data = d; lock.unlock() }
+    func snapshot() -> Data { lock.lock(); defer { lock.unlock() }; return data }
 }
