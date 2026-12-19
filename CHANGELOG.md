@@ -5,6 +5,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [0.3.5] - 2026-12-19
+
+### Changed
+
+- **Bundles gem-usage-lens v0.4.1** (was v0.4.0). Gemini Helium
+  (`gemini-helium`) is priced at $1.50 / $7.50 per 1M tokens, and what Google
+  Search grounding fed back to a `web_search` call is no longer billed. Calls
+  to Helium stored before this update cost $0 until `gem-usage-lens reprice` is
+  run once. See the CLI's CHANGELOG.
+
 ## [0.3.4] - 2026-12-17
 
 ### Changed
