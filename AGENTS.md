@@ -84,8 +84,10 @@ assets/              AppIcon-1024.png (→ AppIcon.icns at build)
   (every day was labelled) and `AxisMarks(position: .leading)` drew a
   horizontal bar chart's labels over its bars. So `dayAxis` filters inside the
   `AxisMarks { value in … }` closure against `axisDayLabels`, and the three
-  breakdowns are plain SwiftUI rows (`barList`), not Charts. Tests cannot see
-  either; after touching a chart, put the view in a real window and capture it.
+  breakdowns are plain SwiftUI rows (`barList`), not Charts. Its labels turn
+  collision handling off: with it on, each is cut to its own day's width, which
+  at 90 days is less than a line of text. Tests cannot see any of these; after
+  touching a chart, put the view in a real window and capture it.
 - **Partial records**: `partial_records` (summary, rows, budget) count calls
   from pre-ADR-0057 transcripts; `UsageModel.partialLabel` renders the
   lower-bound note in the popover, analysis header and budget section.

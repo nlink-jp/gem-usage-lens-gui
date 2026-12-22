@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Fixed
+
+- At 90 days, the dates under the day-by-day chart were cut to the width of one
+  bar.
+
 ## [0.3.5] - 2026-12-19
 
 ### Changed

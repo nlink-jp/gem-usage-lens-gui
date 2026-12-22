@@ -472,7 +472,10 @@ struct AnalysisView: View {
             if let key = value.as(String.self), shown.contains(key) {
                 AxisGridLine()
                 AxisTick()
-                AxisValueLabel(Self.shortDay(key), orientation: .vertical)
+                // Collision handling off: with it on, a label is cut to its own
+                // day's width, which at 90 days is less than a line of text.
+                // `axisDayLabels` already keeps the labels apart.
+                AxisValueLabel(Self.shortDay(key), collisionResolution: .disabled, orientation: .vertical)
             }
         }
     }
