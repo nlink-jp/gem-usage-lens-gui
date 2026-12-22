@@ -11,6 +11,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 - At 90 days, the dates under the day-by-day chart were cut to the width of one
   bar.
+- The analysis window could be opened, and by default was, too narrow for its
+  period picker, which then sat behind the toolbar's » menu. The window is now
+  at least 720 points wide (was 620).
 
 ## [0.3.5] - 2026-12-19
 

@@ -88,6 +88,11 @@ assets/              AppIcon-1024.png (→ AppIcon.icns at build)
   collision handling off: with it on, each is cut to its own day's width, which
   at 90 days is less than a line of text. Tests cannot see any of these; after
   touching a chart, put the view in a real window and capture it.
+- **The toolbar sets the analysis window's minimum width.** A segmented picker
+  gives every segment the width of the widest, and one that does not fit is
+  dropped into the toolbar's overflow menu. Measured with four periods: gone at
+  660, shown at 680; the minimum is 720. Re-measure when a period is added or
+  renamed.
 - **Partial records**: `partial_records` (summary, rows, budget) count calls
   from pre-ADR-0057 transcripts; `UsageModel.partialLabel` renders the
   lower-bound note in the popover, analysis header and budget section.
